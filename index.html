@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DawaiNow Plus | Advanced Health Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary: #0984e3;
+            --primary-hover: #0773c5;
+            --success: #00b894;
+            --warning: #f1c40f;
+            --danger: #d63031;
+            --bg: #f4f7f9;
+            --card-bg: #ffffff;
+            --text: #2d3436;
+            --text-muted: #636e72;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), #00cec9);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+        .header p { margin: 5px 0 0 0; font-size: 13px; opacity: 0.9; }
+
+        .tab-bar { display: flex; background: #eef2f5; padding: 6px; margin: 20px; border-radius: 14px; }
+        .tab-btn {
+            flex: 1; padding: 12px; border: none; background: transparent;
+            font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 13px;
+            color: var(--text-muted); cursor: pointer; border-radius: 10px; transition: all 0.3s ease;
+        }
+        .tab-btn.active { background: var(--card-bg); color: var(--primary); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        .content-section { padding: 0 20px 30px 20px; display: none; }
+        .content-section.active { display: block; }
+
+        .search-box { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+        input[type="text"] { padding: 14px 16px; border: 2px solid #e1e8ed; border-radius: 12px; outline: none; font-size: 14px; }
+        
+        .scan-label-btn {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            padding: 16px; background: #e8f4fd; color: var(--primary);
+            border: 2px dashed var(--primary); border-radius: 12px; cursor: pointer;
+            font-weight: 600; font-size: 14px; text-align: center; transition: all 0.3s;
+            width: 100%; box-sizing: border-box;
+        }
+        .scan-label-btn:hover { background: #d2e9fc; }
+        input[type="file"] { display: none; }
+
+        button.action-btn {
+            padding: 14px 24px; background-color: var(--primary); color: white;
+            border: none; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 14px;
+        }
+        button.action-btn:hover { background-color: var(--primary-hover); }
+
+        .demo-btn-group { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; margin-top: 5px; }
+        button.secondary-btn {
+            flex: 1; background: transparent; color: var(--text-muted); border: 1px solid #ccc;
+            padding: 10px; border-radius: 12px; font-size: 11px; cursor: pointer;
+            font-weight: 500; font-family: 'Poppins', sans-serif; white-space: nowrap;
+        }
+        button.secondary-btn:hover { background: #f9f9f9; border-color: var(--primary); color: var(--primary); }
+
+        /* Loading Spinner */
+        .loading-box { display: none; text-align: center; padding: 20px; color: var(--primary); font-weight: 500; }
+        .spinner {
+            width: 30px; height: 30px; border: 4px solid #f3f3f3; border-top: 4px solid var(--primary);
+            border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 10px auto;
+        }
+
+        /* Result Cards */
+        .result-card { padding: 20px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-top: 15px; animation: fadeIn 0.4s ease; }
+        .med-success { border-left: 6px solid var(--success); background: #f1fffb; }
+        
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; }
+        .badge.red { background: #ffdfdf; color: #d63031; }
+        .badge.yellow { background: #fff2cc; color: #b7950b; }
+        .badge.green { background: #d4efdf; color: #196f3d; }
+
+        .chemical-item { background: #fdfefe; border: 1px solid #e1e8ed; padding: 12px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; text-align: left;}
+        .chemical-name { font-weight: 600; color: #2d3436; }
+        .danger-text { color: var(--danger); font-weight: 600; }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="header">
+            <h1>DawaiNow <span style="font-weight:300;">Plus</span></h1>
+            <p>Your Smart Companion for Curative & Preventative Health</p>
+        </div>
+
+        <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchTab('medicine-tab', this)">💊 Find Medicine</button>
+            <button class="tab-btn" onclick="switchTab('food-tab', this)">📸 AI Ingredient Scanner</button>
+        </div>
+
+        <div id="medicine-tab" class="content-section active">
+            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 15px;">Search real-time availability in nearby pharmacies.</p>
+            <div class="search-box">
+                <input type="text" id="medicine-input" placeholder="Enter medicine (e.g., Paracetamol, Insulin)...">
+                <button class="action-btn" onclick="searchMedicine()">Find Nearby</button>
+            </div>
+            <div id="medicine-results"></div>
+        </div>
+
+        <div id="food-tab" class="content-section">
+            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 15px;">Take a live photo of an ingredient label or select a presentation demo below.</p>
+            
+            <div class="search-box">
+                <button class="scan-label-btn" onclick="triggerCamera()">
+                    📷 Tap to Take Photo / Upload Label
+                </button>
+                <input type="file" id="food-camera" accept="image/*" onchange="performLiveOCR(this.files[0])">
+                
+                <div class="demo-btn-group">
+                    <button class="secondary-btn" onclick="simulateChipsScan()">⚡ Potato Chips</button>
+                    <button class="secondary-btn" onclick="simulateMaltScan()">⚡ Malt Drink</button>
+                    <button class="secondary-btn" onclick="simulateDietSodaScan()">⚡ Diet Cola</button>
+                    <button class="secondary-btn" onclick="simulateNoodlesScan()">⚡ Instant Noodles</button>
+                </div>
+            </div>
+
+            <div id="loading-area" class="loading-box">
+                <div class="spinner"></div>
+                <div id="loading-status">Initializing Computer Vision Engine...</div>
+            </div>
+
+            <div id="food-results"></div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+        }
+
+        function searchMedicine() {
+    const med = document.getElementById('medicine-input').value.trim();
+    const resultsDiv = document.getElementById('medicine-results');
+
+    if (!med) {
+        alert("Please enter a medicine name.");
+        return;
+    }
+
+    resultsDiv.innerHTML = `
+        <div class="loading-box" style="display:block;">
+            <div class="spinner"></div>
+            Searching nearby pharmacies...
+        </div>
+    `;
+
+    if (!navigator.geolocation) {
+        resultsDiv.innerHTML = `
+            <div class="result-card">
+                Geolocation is not supported by your browser.
+            </div>`;
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        (position) => {
+
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+
+            const googleSearch =
+                `https://www.google.com/maps/search/${encodeURIComponent(med + " pharmacy")}/@${lat},${lng},15z`;
+
+            resultsDiv.innerHTML = `
+                <div class="result-card med-success">
+
+                    <span style="font-size:12px;
+                                 color:var(--success);
+                                 font-weight:700;">
+                        📍 LOCATION DETECTED
+                    </span>
+
+                    <h3 style="margin-top:10px;">
+                        ${med}
+                    </h3>
+
+                    <p>
+                        Searching real pharmacies near your location.
+                    </p>
+
+                    <a href="${googleSearch}"
+                       target="_blank"
+                       style="
+                           display:inline-block;
+                           margin-top:10px;
+                           padding:12px 20px;
+                           background:#0984e3;
+                           color:white;
+                           text-decoration:none;
+                           border-radius:10px;
+                           font-weight:600;">
+                        Open Nearby Pharmacies
+                    </a>
+
+                    <p style="
+                        margin-top:12px;
+                        font-size:12px;
+                        color:#636e72;">
+                        Google Maps will show pharmacies likely
+                        to stock "${med}" near you.
+                    </p>
+
+                </div>
+            `;
+        },
+
+        () => {
+            resultsDiv.innerHTML = `
+                <div class="result-card">
+                    Location permission denied.
+                    Enable GPS and try again.
+                </div>`;
+        }
+    );
+}
+
+        function triggerCamera() {
+            document.getElementById('food-camera').click();
+        }
+
+        const healthDictionary = [
+            { keywords: ["palm oil", "palmolein", "hydrogenated vegetable oil", "hydrogenated oil"], name: "Refined Palm / Palmolein Oil", short: "Highly processed ultra-refined industrial structural fat.", danger: "Rich in saturated fatty acids that promote arterial buildup, leading to long-term cardiovascular stress.", penalty: 25 },
+            { keywords: ["vanaspati", "margarine", "partially hydrogenated"], name: "Industrial Trans Fats (Vanaspati / Margarine)", short: "Artificially hardened synthetic vegetable lipids.", danger: "Significantly lowers good cholesterol (HDL) while aggressively raising bad cholesterol (LDL).", penalty: 30 },
+            { keywords: ["interesterified"], name: "Interesterified Vegetable Fat", short: "Chemically restructured processed fat matrix.", danger: "Alters normal fat metabolism parameters and affects liver enzyme responses.", penalty: 20 },
+            { keywords: ["maltodextrin"], name: "Maltodextrin (Hidden High-GI Filler)", short: "Ultra-processed chemical starch powder used as a structural filler.", danger: "Has a Glycemic Index (GI) higher than regular table sugar. Triggers rapid insulin spikes and can disrupt gut flora balance.", penalty: 25 },
+            { keywords: ["high fructose corn syrup", "hfcs", "fructose syrup"], name: "High Fructose Corn Syrup (HFCS)", short: "Cheap, highly concentrated liquid sweetener.", danger: "Processed instantly in the liver, majorly driving fatty liver trends and metabolic syndrome risk.", penalty: 30 },
+            { keywords: ["invert sugar", "liquid glucose", "corn syrup"], name: "Refined Liquid Sugars", short: "Chemically broken down fast-absorbing sugars.", danger: "Absorbs into the bloodstream instantly, overworking the pancreas and inducing energy crashes.", penalty: 20 },
+            { keywords: ["sugar"], name: "Added Refined Sugar", short: "Refined caloric sucrose sweetener.", danger: "When listed at the top of labels, indicates high empty calorie concentration leading to steady inflammation.", penalty: 15 },
+            { keywords: ["msg", "monosodium glutamate", "621", "e621", "ins 621"], name: "Monosodium Glutamate (MSG / INS 621)", short: "Chemical sensory taste enhancer.", danger: "Acts as an excitotoxin that hyper-stimulates brain taste receptors, masking low ingredient quality.", penalty: 25 },
+            { keywords: ["627", "ins 627", "disodium guanylate"], name: "Disodium Guanylate (INS 627)", short: "High-potency industrial savory chemical additive.", danger: "Often combined with other enhancers to artificially override natural satiety cues, encouraging overeating.", penalty: 20 },
+            { keywords: ["631", "ins 631", "disodium inosinate"], name: "Disodium Inosinate (INS 631)", short: "Nucleotide-based taste intensifier.", danger: "Works synergistically to trigger intense savory cravings; can worsen gout or uric acid metrics.", penalty: 20 },
+            { keywords: ["635", "ins 635", "ribonucleotides"], name: "Disodium 5'-Ribonucleotides (INS 635)", short: "Chemical taste-bud amplifier combo.", danger: "A powerful blended additive explicitly used to force palate dependency in processed savory snacks.", penalty: 25 },
+            { keywords: ["hydrolysed vegetable protein", "hvp", "yeast extract"], name: "Hydrolyzed Proteins / Yeast Extract", short: "Processed hidden savory flavor enhancers.", danger: "Contains naturally occurring free glutamic acids designed to mimic MSG properties without disclosure.", penalty: 15 },
+            { keywords: ["aspartame", "951", "e951", "ins 951"], name: "Aspartame (Artificial Sweetener)", short: "Synthetic neuro-sweetening chemical compound.", danger: "200x sweeter than sugar. Distorts gut bacteria wellness and can trigger chronic intense sweet cravings later.", penalty: 25 },
+            { keywords: ["sucralose", "955", "e955", "ins 955"], name: "Sucralose (INS 955)", short: "Chlorinated organochlorine artificial sweetener.", danger: "Can significantly reduce beneficial gut bacterial populations and compromise metabolic sensitivity profiles.", penalty: 25 },
+            { keywords: ["acesulfame potassium", "acesulfame k", "950", "e950", "ins 950"], name: "Acesulfame Potassium (INS 950)", short: "Highly stable synthetic chemical chemical sugar proxy.", danger: "Often blended with aspartame; contains methylene chloride, a compound heavily monitored by chemical health groups.", penalty: 25 },
+            { keywords: ["saccharin", "954", "ins 954"], name: "Sodium Saccharin (INS 954)", short: "Coal-tar derived intensive chemical sweetener.", danger: "One of the oldest synthetic sweeteners; can cause digestive discomfort and alters sugar regulation baselines.", penalty: 20 },
+            { keywords: ["sodium benzoate", "211", "e211", "ins 211"], name: "Sodium Benzoate (INS 211)", short: "Synthetic chemical preservation agent.", danger: "Used to radically extend product stability. Under specific acidic conditions, can form small benchmark trace toxins.", penalty: 20 },
+            { keywords: ["potassium sorbate", "202", "e202", "ins 202"], name: "Potassium Sorbate (INS 202)", short: "Industrial antimicrobial chemical salt.", danger: "Prolongs shelf-life by halting organic growth. Excessive long-term consumption is monitored for immune load stresses.", penalty: 15 },
+            { keywords: ["bha", "320", "ins 320"], name: "Butylated Hydroxyanisole (BHA / INS 320)", short: "Synthetic petroleum fat preservative.", danger: "Classified as a suspected endocrine disruptor; preserves oil freshness but causes systemic oxidative stress.", penalty: 25 },
+            { keywords: ["bht", "321", "ins 321"], name: "Butylated Hydroxytoluene (BHT / INS 321)", short: "Industrial chemical antioxidant stabilizer.", danger: "Used alongside BHA to stop fat rancidity; linked to systemic skin allergies and metabolic strain.", penalty: 25 },
+            { keywords: ["metabisulphite", "223", "ins 223", "sodium metabisulfite"], name: "Sodium Metabisulphite (INS 223)", short: "Aggressive chemical bleaching and preservation salt.", danger: "Can trigger intense respiratory sensitivities, asthmatic flare-ups, and degrades thiamine (Vitamin B1).", penalty: 20 },
+            { keywords: ["tartrazine", "102", "ins 102", "yellow 5"], name: "Tartrazine (INS 102 / Yellow 5)", short: "Coal-tar derived azo food dye.", danger: "Extensively linked in pediatric research to hyperactivity, concentration drops, and allergic skin hives.", penalty: 25 },
+            { keywords: ["sunset yellow", "110", "ins 110", "yellow 6"], name: "Sunset Yellow (INS 110 / Yellow 6)", short: "Synthetic orange-yellow petroleum dye.", danger: "Banned or heavily restricted in several European territories due to links with childhood hyper-activity behavior metrics.", penalty: 25 },
+            { keywords: ["caramel colour", "150c", "ins 150c", "150d", "ins 150d"], name: "Ammonia Caramel Colour (INS 150c / 150d)", short: "Chemically modified ammonia-processed coloring agent.", danger: "Produced by heating carbohydrates with ammonia or sulfites, creating industrial dark sub-compounds.", penalty: 20 },
+            { keywords: ["allura red", "129", "ins 129", "red 40"], name: "Allura Red (INS 129 / Red 40)", short: "Synthetic chemical bright red food dye.", danger: "Can cause acute immune hypersensitivity and inflammation triggers within the sensitive inner lining of the gut.", penalty: 25 },
+            { keywords: ["brilliant blue", "133", "ins 133", "blue 1"], name: "Brilliant Blue FCF (INS 133 / Blue 1)", short: "Synthetic deep blue petroleum dye dye agent.", danger: "Exhibits capacity to pass through the cell layers; strictly prohibited from clean biological food standard brackets.", penalty: 20 },
+            { keywords: ["carrageenan", "407", "ins 407"], name: "Carrageenan (INS 407)", short: "Seaweed-derived chemical thickening layout gum.", danger: "Aggressively noted in modern biological studies for generating micro-gut inflammation and ulceration risks.", penalty: 15 },
+            { keywords: ["carboxymethyl cellulose", "466", "ins 466", "cellulose gum"], name: "Cellulose Gum (INS 466)", short: "Chemically modified structural wood pulp texturizer.", danger: "Alters protective intestinal mucosal barrier integrity, promoting modern metabolic syndrome symptoms.", penalty: 15 },
+            { keywords: ["ins 500", "ins 501", "acidity regulator"], name: "Acidity Regulators (INS 500 / 501)", short: "Mineral buffering balancing chemical salts.", danger: "Used to force chemical consistency and alter natural moisture properties in long-standing snack foods.", penalty: 10 }
+        ];
+
+        function processExtractedText(rawText) {
+
+    const cleanText = rawText
+        .toLowerCase()
+        .replace(/oi!/g, "oil")
+        .replace(/paimolein/g, "palmolein")
+        .replace(/63l/g, "631")
+        .replace(/62l/g, "621")
+        .replace(/6zl/g, "621")
+        .replace(/63i/g, "631");
+
+    console.log("OCR TEXT:", rawText);
+
+    let matchedIngredients = [];
+    let totalScore = 100;
+
+            healthDictionary.forEach(item => {
+                let found = item.keywords.some(keyword => cleanText.includes(keyword));
+                if (found) {
+                    matchedIngredients.push(item);
+                    totalScore -= item.penalty;
+                }
+            });
+
+            if(totalScore < 0) totalScore = 0;
+            displayScanResults(totalScore, matchedIngredients, rawText);
+        }
+
+        function performLiveOCR(file) {
+            if (!file) return;
+            
+            const loader = document.getElementById('loading-area');
+            const resultsDiv = document.getElementById('food-results');
+            
+            resultsDiv.innerHTML = "";
+            loader.style.display = "block";
+            document.getElementById('loading-status').innerText = "Analyzing image pixels...";
+
+            Tesseract.recognize(file, 'eng', {
+                logger: m => {
+                    if(m.status === 'recognizing text') {
+                        document.getElementById('loading-status').innerText = `Reading ingredients... ${Math.round(m.progress * 100)}%`;
+                    }
+                }
+            }).then(({ data: { text } }) => {
+                loader.style.display = "none";
+                processExtractedText(text);
+            }).catch(err => {
+                loader.style.display = "none";
+                resultsDiv.innerHTML = `<div style="color:red; text-align:center; font-size:14px; margin-top:10px;">Scan error. Please check your web connection.</div>`;
+                console.error(err);
+            });
+        }
+
+        function simulateChipsScan() {
+            showLoader("Extracting text from Potato Chips wrapper...", () => {
+                const chipsText = "INGREDIENTS: Potato, Edible Vegetable Oil (Palmolein Oil), Seasoning (Sugar, Iodised Salt, Maltodextrin, Flavour Enhancers (627, 631), Edible Vegetable Oil (Palm), Anticaking agent (551)).";
+                processExtractedText(chipsText);
+            });
+        }
+
+        function simulateMaltScan() {
+            showLoader("Extracting text from Malted Nutrition Label...", () => {
+                const maltText = "INGREDIENTS: Cereal Extract (50%), Malted Barley (21%), Sugar, Wheat Flour, Milk Solids (6%), Minerals, Natural Colour (INS 150c), Wheat Gluten, Acidity Regulators [INS 501(ii), INS 500(ii)], Cocoa Powder.";
+                processExtractedText(maltText);
+            });
+        }
+
+        function simulateDietSodaScan() {
+            showLoader("Analyzing Diet Soda Can Ingredients...", () => {
+                const sodaText = "Ingredients: Carbonated Water, Caramel Color (INS 150d), Acidity Regulators (INS 338), Sweeteners (Aspartame INS 951, Acesulfame Potassium INS 950), Preservative (Sodium Benzoate INS 211), Caffeine.";
+                processExtractedText(sodaText);
+            });
+        }
+
+        function simulateNoodlesScan() {
+            showLoader("Reading Instant Noodles Seasoning Packet...", () => {
+                const noodlesText = "NOODLES: Wheat Flour, Palm Oil, Wheat Gluten, Salt. TASTEMAKER: Hydrolysed Groundnut Protein, Mixed Spices, Sugar, Noodle Powder, Edible Starch, Flavour Enhancer (INS 635), Thickener (INS 407), Acidity Regulators (500i, 501i).";
+                processExtractedText(noodlesText);
+            });
+        }
+
+        function showLoader(message, callback) {
+            const loader = document.getElementById('loading-area');
+            document.getElementById('food-results').innerHTML = "";
+            loader.style.display = "block";
+            document.getElementById('loading-status').innerText = message;
+            setTimeout(() => {
+                loader.style.display = "none";
+                callback();
+            }, 1200);
+        }
+
+        function displayScanResults(score, items, rawText) {
+            const resultsDiv = document.getElementById('food-results');
+            
+            let statusBadge = `<span class="badge green">✨ Safe Choice (Score: ${score}/100)</span>`;
+            let borderStyle = "border-left: 6px solid var(--success); background: #f1fffb;";
+            
+            if (score <= 45) {
+                statusBadge = `<span class="badge red">🛑 Unhealthy Choice (Score: ${score}/100)</span>`;
+                borderStyle = "border-left: 6px solid var(--danger); background: #fff5f5;";
+            } else if (score < 85) {
+                statusBadge = `<span class="badge yellow">⚠️ Caution Required (Score: ${score}/100)</span>`;
+                borderStyle = "border-left: 6px solid var(--warning); background: #fffdf0;";
+            }
+
+            let chemicalListHTML = "";
+            if(items.length === 0) {
+                chemicalListHTML = `<p style="font-size:13px; color: var(--success); text-align:left; margin:0;"><b>No high-risk targeted chemicals detected!</b> The ingredient list matches clear parameters.</p>`;
+            } else {
+                items.forEach(i => {
+                    chemicalListHTML += `
+                        <div class="chemical-item">
+                            <div class="chemical-name">🔍 Identified: ${i.name}</div>
+                            <div style="color:var(--text-muted); font-size:12px; margin: 2px 0;">${i.short}</div>
+                            <div style="margin-top:4px;"><span class="danger-text">Layman Translation:</span> ${i.danger}</div>
+                        </div>`;
+                });
+            }
+
+            resultsDiv.innerHTML = `
+                <div class="result-card" style="${borderStyle}">
+                    <div style="text-align: left;">${statusBadge}</div>
+                    <h4 style="margin: 5px 0 15px 0; font-size: 16px; text-align: left;">AI Nutritional Assessment</h4>
+                    
+                    <div style="margin-bottom: 15px; text-align: left;">
+                        <span style="font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:0.5px;">DECODED CHEMICAL FINDINGS (${items.length}):</span>
+                        <div style="margin-top:8px;">${chemicalListHTML}</div>
+                    </div>
+
+                    <details style="font-size:11px; color:var(--text-muted); cursor:pointer; text-align: left;">
+                        <summary>View raw data read by camera engine</summary>
+                        <p style="background:#eee; padding:8px; border-radius:4px; margin-top:5px; word-break:break-all; font-family:monospace; line-height:1.4;">"${rawText}"</p>
+                    </details>
+                </div>`;
+        }
+    </script>
+</body>
+</html>
